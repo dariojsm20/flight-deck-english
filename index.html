@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Flight Deck English</title>
+<meta name="claude:search" content="A personal mobile app for learning aviation English from A2 towards ICAO Level 4. You take short lessons, review vocabulary cards with spaced repetition, practise ATC readbacks with automatic checking and track your progress. Dark cockpit-display look with green, cyan and magenta accents, like a flight deck screen. Language course, flashcards, pilot radio phraseology trainer.">
+<meta name="theme-color" content="#07090c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Flight Deck">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE: calm, focused, a pilot's tool. IDEA: a glass-cockpit display. PICTURE: level gauge like an engine dial.
+   COLOUR: near-black ground, EFIS green for progress, cyan for action, magenta for target/speaking. TYPE: Chakra Petch + Inter. LAYOUT: phone app, tab bar. */
+:root{color-scheme:dark;--bg:#07090c;--panel:#0e1318;--line:#1c252e;--track:#1f2a33;--ink:#e8eef2;--mute:#8a99a6;--green:#3ddc84;--cyan:#5fd4ea;--mag:#ff4fd8;--amber:#ffc94d;--red:#ff7a7a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,-apple-system,system-ui,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:'Chakra Petch',Inter,sans-serif;margin:0;line-height:1.1}
+h1{font-size:30px}h2{font-size:22px}h3{font-size:17px}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{max-width:520px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+main{flex:1;padding:20px 16px 110px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:8px 8px 18px}
+.sub{font-size:14px;color:var(--mute)}
+.pill{font-family:'Chakra Petch';font-size:13px;font-weight:600;color:var(--green);border:1px solid #2a5a3e;border-radius:8px;padding:5px 9px;white-space:nowrap}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px}
+.row{display:flex;gap:10px;align-items:center}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 10px;display:flex;flex-direction:column;gap:6px;text-align:left;min-height:84px}
+.tile b{font-size:14px;font-weight:600}
+.btn{border:0;border-radius:14px;min-height:52px;padding:0 18px;font-family:'Chakra Petch';font-weight:700;font-size:17px;background:var(--cyan);color:#04161b;width:100%}
+.btn.ghost{background:transparent;border:1px solid #2a3846;color:var(--ink);font-family:Inter;font-weight:600;font-size:15px}
+.btn.mag{background:var(--mag);color:#1a0616}
+.btn:disabled{opacity:.4}
+.icon{width:44px;height:44px;border-radius:22px;border:0;background:#1c252e;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.icon.on{background:var(--cyan)}
+.lbl{font-family:'Chakra Petch';font-size:13px;font-weight:600;color:var(--mute)}
+.bar{height:8px;border-radius:4px;background:var(--track);overflow:hidden}.bar>i{display:block;height:100%;background:var(--cyan);border-radius:4px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:#0b0f13;border-top:1px solid var(--line);padding:8px 8px calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+nav.tabs button{background:none;border:0;color:var(--mute);font-size:12px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:48px}
+nav.tabs button.on{color:var(--cyan);font-weight:600}
+.es{font-size:13px;color:var(--mute);border:1px dashed #2a3846;border-radius:8px;padding:2px 7px;background:none}
+.estext{font-size:14px;color:#9fb0bd;margin-top:6px}
+.opt{width:100%;min-height:54px;border-radius:14px;background:var(--panel);border:1px solid var(--line);font-size:16px;font-weight:600;text-align:left;padding:10px 14px}
+.opt.sel{border:2px solid var(--cyan);background:#0f2a30}.opt.ok{border:2px solid var(--green);background:#0d2a1b}.opt.bad{border:2px solid var(--red);background:#2a1214}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid #2a3846;background:var(--panel);border-radius:10px;padding:9px 12px;font-size:16px;min-height:44px}
+.answer{min-height:56px;border:1px dashed #2a3846;border-radius:14px;padding:8px;display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+textarea{width:100%;min-height:96px;border-radius:14px;background:#0a0e12;border:1px solid #2a3846;padding:12px;font-size:16px;resize:vertical}
+.feedback{border-radius:14px;padding:12px 14px;margin:12px 0;font-size:15px}
+.feedback.ok{background:#0d2a1b;border:1px solid #1f5a39}.feedback.bad{background:#2a1214;border:1px solid #5a2a2e}
+.check{display:flex;gap:8px;align-items:center;font-size:15px}
+.miss{color:var(--red);text-decoration:line-through}
+.prog{display:flex;align-items:center;gap:12px;margin:4px 0 18px}
+.prog .bar{flex:1;height:6px}.prog .bar>i{background:var(--green)}
+.list a,.list button.item{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:8px;text-align:left;min-height:60px}
+.tag{font-family:'Chakra Petch';font-size:13px;font-weight:600;white-space:nowrap}
+.flip{min-height:260px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:10px}
+.small{font-size:13px;color:var(--mute)}
+.hidden{display:none!important}
+.mono{font-family:'Chakra Petch'}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#1c252e;border:1px solid #2a3846;padding:10px 16px;border-radius:12px;font-size:14px;z-index:9}
+</style>
+<div id="app"><main id="view"><p class="sub">Loading…</p></main>
+<nav class="tabs" id="tabs">
+<button data-tab="home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 12l-4-4"/></svg>Home</button>
+<button data-tab="lessons"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h7v16H4zM13 4h7v16h-7z"/></svg>Lessons</button>
+<button data-tab="speak"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/></svg>Speak</button>
+<button data-tab="progress"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Progress</button>
+</nav></div>
+
+<script>
+{
+/* ================= CONTENT ================= */
+const COURSE = {
+ tramo1Planned: 76,
+ modules: [
+ {id:'m1', title:'Hello, flight deck', lessons:[
+  {id:'m1l1', title:'The ICAO alphabet', steps:[
+   {t:'learn', words:[
+    {w:'Alfa', def:'The radio word for the letter A.', ex:'Alfa, Bravo, Charlie.', es:'A'},
+    {w:'Bravo', def:'The radio word for B.', ex:'Taxiway Bravo.', es:'B'},
+    {w:'Charlie', def:'The radio word for C.', ex:'Echo Charlie Alfa Bravo Charlie.', es:'C'},
+    {w:'Delta', def:'The radio word for D.', ex:'Information Delta.', es:'D'},
+    {w:'Echo', def:'The radio word for E.', ex:'Echo is the first letter of Spanish registrations.', es:'E'},
+    {w:'Foxtrot', def:'The radio word for F.', ex:'Holding point Foxtrot.', es:'F'},
+    {w:'Golf', def:'The radio word for G.', ex:'Gate Golf two.', es:'G'},
+    {w:'Hotel', def:'The radio word for H.', ex:'Taxi via Hotel.', es:'H'},
+    {w:'India', def:'The radio word for I.', ex:'Stand India four.', es:'I'},
+    {w:'Juliett', def:'The radio word for J.', ex:'Juliett, Kilo, Lima.', es:'J'},
+    {w:'Kilo', def:'The radio word for K.', ex:'Taxiway Kilo.', es:'K'},
+    {w:'Lima', def:'The radio word for L.', ex:'Runway three six left — L is Lima on a chart.', es:'L'},
+    {w:'Mike', def:'The radio word for M.', ex:'Mike is M.', es:'M'}]},
+   {t:'choice', q:'What is the radio word for the letter H?', opts:['Hotel','House','Hector','Home'], a:0, why:'H is Hotel in the ICAO alphabet.'},
+   {t:'choice', q:'"Juliett Kilo" spells…', opts:['JK','GK','JC','YK'], a:0, why:'Juliett = J, Kilo = K.'},
+   {t:'learn', words:[
+    {w:'November', def:'The radio word for N.', ex:'November is N.', es:'N'},
+    {w:'Oscar', def:'The radio word for O.', ex:'Oscar is O.', es:'O'},
+    {w:'Papa', def:'The radio word for P.', ex:'Stand Papa one.', es:'P'},
+    {w:'Quebec', def:'The radio word for Q.', ex:'Quebec is Q.', es:'Q'},
+    {w:'Romeo', def:'The radio word for R.', ex:'Taxiway Romeo.', es:'R'},
+    {w:'Sierra', def:'The radio word for S.', ex:'Sierra is S.', es:'S'},
+    {w:'Tango', def:'The radio word for T.', ex:'Tango is T.', es:'T'},
+    {w:'Uniform', def:'The radio word for U.', ex:'Uniform is U.', es:'U'},
+    {w:'Victor', def:'The radio word for V.', ex:'Victor is V.', es:'V'},
+    {w:'Whiskey', def:'The radio word for W.', ex:'Whiskey is W.', es:'W'},
+    {w:'X-ray', def:'The radio word for X.', ex:'X-ray is X.', es:'X'},
+    {w:'Yankee', def:'The radio word for Y.', ex:'Yankee is Y.', es:'Y'},
+    {w:'Zulu', def:'The radio word for Z. Also means UTC time.', ex:'Time one four three zero Zulu.', es:'Z · también hora UTC'}]},
+   {t:'choice', q:'Which word is the letter W?', opts:['Whiskey','Water','Wing','Wind'], a:0, why:'W is Whiskey.'},
+   {t:'order', words:'Echo Charlie Alfa Bravo Charlie', es:'EC-ABC deletreado', prompt:'Spell the registration EC-ABC.'},
+   {t:'speak', say:'Echo Charlie Alfa Bravo Charlie', es:'Deletrea EC-ABC en voz alta.'}
+  ]},
+  {id:'m1l2', title:'Numbers on the radio', steps:[
+   {t:'learn', words:[
+    {w:'tree', def:'How pilots say 3 on the radio.', ex:'Runway tree six.', es:'3 (pronunciación OACI)'},
+    {w:'fower', def:'How pilots say 4 on the radio.', ex:'Squawk fower two one fife.', es:'4 (pronunciación OACI)'},
+    {w:'fife', def:'How pilots say 5 on the radio.', ex:'Heading two fife zero.', es:'5 (pronunciación OACI)'},
+    {w:'niner', def:'How pilots say 9 on the radio.', ex:'QNH one zero zero niner.', es:'9 (pronunciación OACI)'},
+    {w:'tousand', def:'How pilots say thousand on the radio.', ex:'Climb to fife tousand feet.', es:'mil (pronunciación OACI)'},
+    {w:'decimal', def:'The word for the dot in a frequency.', ex:'One one eight decimal one fife zero.', es:'coma / punto decimal'}]},
+   {t:'choice', q:'How do you say 9 on the radio?', opts:['niner','nine','nein','ninety'], a:0, why:'"Niner" is never confused with the German "nein".'},
+   {t:'choice', q:'"Squawk fower seven two one" means the code…', opts:['4721','4271','7421','4712'], a:0, why:'Read each digit in order: 4-7-2-1.'},
+   {t:'fill', s:'The frequency is one two one ___ seven.', opts:['decimal','point','dot','comma'], a:0, why:'In radiotelephony the dot in a frequency is "decimal".'},
+   {t:'choice', q:'Numbers on the radio are usually said…', opts:['digit by digit','as whole numbers','in Spanish','only in thousands'], a:0, why:'1013 is "one zero one tree", not "one thousand thirteen".'},
+   {t:'speak', say:'QNH one zero one tree', es:'Di QNH 1013.'},
+   {t:'speak', say:'Squawk fower two one fife', es:'Di squawk 4215.'}
+  ]},
+  {id:'m1l3', title:'Hello, Madrid Ground', steps:[
+   {t:'read', title:'First call', lines:[
+    {who:'Pilot', text:'Madrid Ground, good morning, Echo Charlie Alfa Bravo Charlie, stand Golf two, request start-up.', es:'Madrid Rodadura, buenos días, EC-ABC, puesto G2, solicito puesta en marcha.'},
+    {who:'ATC', text:'Echo Charlie Alfa Bravo Charlie, Madrid Ground, good morning, start-up approved, QNH one zero one tree.', es:'EC-ABC, Madrid Rodadura, buenos días, puesta en marcha aprobada, QNH 1013.'},
+    {who:'Pilot', text:'Start-up approved, QNH one zero one tree, Echo Charlie Alfa Bravo Charlie.', es:'Puesta en marcha aprobada, QNH 1013, EC-ABC.'}]},
+   {t:'learn', words:[
+    {w:'ground', def:'The controller who manages aircraft moving on taxiways.', ex:'Contact Madrid Ground.', es:'rodadura (control en tierra)'},
+    {w:'stand', def:'The parking place for an aircraft.', ex:'We are on stand Golf two.', es:'puesto de estacionamiento'},
+    {w:'request', def:'To ask for something formally.', ex:'Request start-up.', es:'solicitar'},
+    {w:'start-up', def:'Starting the engines.', ex:'Start-up approved.', es:'puesta en marcha'},
+    {w:'approved', def:'Permission is given.', ex:'Pushback approved.', es:'aprobado'}]},
+   {t:'choice', q:'Who manages aircraft on the taxiways?', opts:['Ground','Tower','Approach','Cabin crew'], a:0, why:'Ground controls movements on the ground; Tower controls the runway.'},
+   {t:'fill', s:'We ___ ready for start-up.', opts:['are','is','am','be'], a:0, why:'We → are. (I am · he/she/it is · we/you/they are)'},
+   {t:'fill', s:'The runway ___ wet.', opts:['is','are','am','be'], a:0, why:'The runway = it → is.'},
+   {t:'order', words:'We are on stand Golf two', es:'Estamos en el puesto G2.', prompt:'Build the sentence.'},
+   {t:'speak', say:'Madrid Ground, good morning, Echo Charlie Alfa Bravo Charlie, request start-up', es:'Haz la primera llamada.'}
+  ]},
+  {id:'m1l4', title:'Off duty · Meeting the crew', off:true, steps:[
+   {t:'read', title:'In the crew room', lines:[
+    {who:'Captain', text:'Hi, I\'m Laura. I\'m the captain today.', es:'Hola, soy Laura. Hoy soy la comandante.'},
+    {who:'You', text:'Nice to meet you, Laura. I\'m Carlos, the first officer.', es:'Encantado, Laura. Soy Carlos, el primer oficial.'},
+    {who:'Captain', text:'Nice to meet you too. Where are you from?', es:'Igualmente. ¿De dónde eres?'},
+    {who:'You', text:'I\'m from Madrid. And you?', es:'Soy de Madrid. ¿Y tú?'},
+    {who:'Captain', text:'I\'m from Dublin. Coffee before the briefing?', es:'Soy de Dublín. ¿Un café antes del briefing?'},
+    {who:'You', text:'Yes, please. That sounds great.', es:'Sí, por favor. Suena genial.'}]},
+   {t:'learn', words:[
+    {w:'captain', def:'The pilot in command of the flight.', ex:'The captain is from Dublin.', es:'comandante'},
+    {w:'first officer', def:'The second pilot, who helps the captain.', ex:'I\'m the first officer today.', es:'primer oficial / copiloto'},
+    {w:'briefing', def:'A short meeting to explain the plan before a flight.', ex:'The briefing is at nine.', es:'reunión previa al vuelo'},
+    {w:'Nice to meet you', def:'A polite phrase when you meet someone for the first time.', ex:'Nice to meet you, Laura.', es:'Encantado de conocerte'}]},
+   {t:'choice', q:'Someone says "Nice to meet you." You answer:', opts:['Nice to meet you too.','Yes, I am.','Good night.','You\'re welcome.'], a:0, why:'"Nice to meet you too" is the natural reply.'},
+   {t:'fill', s:'I\'m ___ Madrid.', opts:['from','of','in','at'], a:0, why:'To say your origin: I\'m from…'},
+   {t:'order', words:'Where are you from', es:'¿De dónde eres?', prompt:'Build the question.'},
+   {t:'speak', say:'Nice to meet you. I am the first officer.', es:'Preséntate como primer oficial.'}
+  ]}
+ ]},
+ {id:'m2', title:'The aircraft', lessons:[
+  {id:'m2l1', title:'Main parts', steps:[
+   {t:'learn', words:[
+    {w:'fuselage', def:'The main body of the aircraft.', ex:'The passengers sit in the fuselage.', es:'fuselaje'},
+    {w:'wing', def:'The long part on each side that creates lift.', ex:'The fuel is in the wings.', es:'ala'},
+    {w:'cockpit', def:'The place where the pilots sit.', ex:'There are two seats in the cockpit.', es:'cabina de mando'},
+    {w:'engine', def:'The part that gives power (thrust).', ex:'There are two engines under the wings.', es:'motor'},
+    {w:'landing gear', def:'The wheels and legs under the aircraft.', ex:'Landing gear down.', es:'tren de aterrizaje'},
+    {w:'nose', def:'The front end of the aircraft.', ex:'The radar is in the nose.', es:'morro'},
+    {w:'tail', def:'The back part of the aircraft.', ex:'The tail has a fin and a rudder.', es:'cola'}]},
+   {t:'choice', q:'Where do the pilots sit?', opts:['cockpit','fuselage','tail','cabin hold'], a:0, why:'The cockpit (or flight deck) is the pilots\' place.'},
+   {t:'choice', q:'Which part gives thrust?', opts:['engine','wing','nose','tail'], a:0, why:'Engines produce thrust; wings produce lift.'},
+   {t:'fill', s:'There ___ two engines on this aircraft.', opts:['are','is','be','am'], a:0, why:'Plural → there are.'},
+   {t:'fill', s:'There ___ a radar in the nose.', opts:['is','are','be','have'], a:0, why:'Singular → there is.'},
+   {t:'order', words:'There are two seats in the cockpit', es:'Hay dos asientos en la cabina de mando.', prompt:'Build the sentence.'},
+   {t:'speak', say:'There are two engines under the wings.', es:'Di que hay dos motores bajo las alas.'}
+  ]},
+  {id:'m2l2', title:'Control surfaces', steps:[
+   {t:'learn', words:[
+    {w:'aileron', def:'A moving part on the wing that controls roll.', ex:'The ailerons move up and down.', es:'alerón'},
+    {w:'elevator', def:'A moving part on the tail that controls pitch (nose up or down).', ex:'Pull back and the elevator goes up.', es:'timón de profundidad'},
+    {w:'rudder', def:'A moving part on the tail fin that controls yaw (nose left or right).', ex:'Use the rudder in a crosswind.', es:'timón de dirección'},
+    {w:'flap', def:'A part on the back of the wing that gives more lift at low speed.', ex:'Flaps fifteen for take-off.', es:'flap'},
+    {w:'roll', def:'Movement around the long axis: one wing up, one wing down.', ex:'The ailerons control roll.', es:'alabeo'},
+    {w:'pitch', def:'Nose up or nose down movement.', ex:'The elevator controls pitch.', es:'cabeceo'},
+    {w:'yaw', def:'Nose left or nose right movement.', ex:'The rudder controls yaw.', es:'guiñada'}]},
+   {t:'choice', q:'Which surface controls roll?', opts:['aileron','rudder','elevator','flap'], a:0, why:'Ailerons → roll. Elevator → pitch. Rudder → yaw.'},
+   {t:'choice', q:'The rudder controls…', opts:['yaw','pitch','roll','speed'], a:0, why:'The rudder moves the nose left or right: yaw.'},
+   {t:'choice', q:'Why do we use flaps for landing?', opts:['More lift at low speed','More speed','Less noise','To turn'], a:0, why:'Flaps increase lift so the aircraft can fly slower.'},
+   {t:'fill', s:'The elevator ___ pitch.', opts:['controls','control','controlling','is control'], a:0, why:'Present simple with he/she/it adds -s: it controls.'},
+   {t:'order', words:'The ailerons control roll', es:'Los alerones controlan el alabeo.', prompt:'Build the sentence.'},
+   {t:'speak', say:'The rudder controls yaw.', es:'Di qué controla el timón de dirección.'}
+  ]},
+  {id:'m2l3', title:'Where is it?', steps:[
+   {t:'learn', words:[
+    {w:'under', def:'Below something.', ex:'The engines are under the wings.', es:'debajo de'},
+    {w:'behind', def:'At the back of something.', ex:'The cabin is behind the cockpit.', es:'detrás de'},
+    {w:'in front of', def:'Ahead of something.', ex:'The cockpit is in front of the cabin.', es:'delante de'},
+    {w:'between', def:'In the middle of two things.', ex:'The fuselage is between the wings.', es:'entre'},
+    {w:'on', def:'Touching the top or surface of something.', ex:'The flaps are on the wings.', es:'en / sobre'}]},
+   {t:'fill', s:'The engines are ___ the wings.', opts:['under','between','behind','in front of'], a:0, why:'On most airliners the engines hang under the wings.'},
+   {t:'fill', s:'The cockpit is ___ the cabin.', opts:['in front of','behind','under','between'], a:0, why:'The cockpit is at the front.'},
+   {t:'choice', q:'"The rudder is on the tail fin." The rudder is…', opts:['at the back','at the front','under the wing','in the cockpit'], a:0, why:'The tail is at the back.'},
+   {t:'order', words:'The cabin is behind the cockpit', es:'La cabina de pasajeros está detrás de la de mando.', prompt:'Build the sentence.'},
+   {t:'speak', say:'The flaps are on the wings, behind the engines.', es:'Di dónde están los flaps.'}
+  ]},
+  {id:'m2l4', title:'Off duty · Hotel check-in', off:true, steps:[
+   {t:'read', title:'At the layover hotel', lines:[
+    {who:'Receptionist', text:'Good evening. Can I help you?', es:'Buenas noches. ¿Le puedo ayudar?'},
+    {who:'You', text:'Good evening. I have a reservation. The name is Carlos Ruiz, with the airline crew.', es:'Buenas noches. Tengo una reserva a nombre de Carlos Ruiz, con la tripulación.'},
+    {who:'Receptionist', text:'Yes, one night. Here is your key. Room four two seven.', es:'Sí, una noche. Aquí tiene su llave. Habitación 427.'},
+    {who:'You', text:'Thank you. What time is breakfast?', es:'Gracias. ¿A qué hora es el desayuno?'},
+    {who:'Receptionist', text:'From six to ten. Could I see your passport, please?', es:'De seis a diez. ¿Me deja ver su pasaporte, por favor?'},
+    {who:'You', text:'Of course. Could I have a wake-up call at five, please?', es:'Claro. ¿Me pueden despertar a las cinco, por favor?'}]},
+   {t:'learn', words:[
+    {w:'reservation', def:'A room or table you booked before.', ex:'I have a reservation.', es:'reserva'},
+    {w:'layover', def:'A stop between flights, often with a night in a hotel.', ex:'We have a layover in London.', es:'escala con pernocta'},
+    {w:'wake-up call', def:'A phone call from the hotel to wake you up.', ex:'A wake-up call at five, please.', es:'llamada despertador'},
+    {w:'Could I…?', def:'A polite way to ask for something.', ex:'Could I see the menu, please?', es:'¿Podría…? (petición educada)'}]},
+   {t:'choice', q:'The most polite way to ask:', opts:['Could I have a wake-up call, please?','Give me a wake-up call.','I want wake-up call.','Wake-up call now.'], a:0, why:'"Could I… please?" is polite and natural.'},
+   {t:'fill', s:'What time ___ breakfast?', opts:['is','are','does','do'], a:0, why:'Breakfast = it → What time is…?'},
+   {t:'order', words:'Could I have a wake-up call please', es:'¿Me pueden despertar, por favor?', prompt:'Build the request.'},
+   {t:'speak', say:'Good evening. I have a reservation with the airline crew.', es:'Haz el check-in.'}
+  ]}
+ ]}
+ ],
+ drills: [
+  {id:'d1', title:'Start-up', atc:'Echo Charlie Alfa Bravo Charlie, Madrid Ground, start-up approved, QNH one zero one tree.', model:'Start-up approved, QNH one zero one tree, Echo Charlie Alfa Bravo Charlie.',
+   items:[{l:'Start-up approved', p:'start ?up approved'},{l:'QNH 1013', p:'1013'},{l:'Call sign', p:'\\b(ec ?abc|ebc)\\b'}]},
+  {id:'d2', title:'Taxi', atc:'Echo Charlie Alfa Bravo Charlie, taxi to holding point runway tree six left via Alfa, QNH one zero one tree.', model:'Taxi to holding point runway tree six left via Alfa, QNH one zero one tree, Echo Charlie Alfa Bravo Charlie.',
+   items:[{l:'Holding point', p:'holding point'},{l:'Runway 36L', p:'\\b36 ?l(eft)?\\b'},{l:'Via Alfa', p:'via a\\b'},{l:'QNH 1013', p:'1013'},{l:'Call sign', p:'\\b(ec ?abc|ebc)\\b'}]},
+  {id:'d3', title:'Squawk', atc:'Echo Charlie Alfa Bravo Charlie, squawk fower seven two one.', model:'Squawk fower seven two one, Echo Charlie Alfa Bravo Charlie.',
+   items:[{l:'Squawk 4721', p:'squawk 4721'},{l:'Call sign', p:'\\b(ec ?abc|ebc)\\b'}]},
+  {id:'d4', title:'Hold short', atc:'Echo Charlie Alfa Bravo Charlie, hold short of runway tree six left.', model:'Holding short of runway tree six left, Echo Charlie Alfa Bravo Charlie.',
+   items:[{l:'Hold short', p:'hold(ing)? short'},{l:'Runway 36L', p:'\\b36 ?l(eft)?\\b'},{l:'Call sign', p:'\\b(ec ?abc|ebc)\\b'}]},
+  {id:'d5', title:'Contact Tower', atc:'Echo Charlie Alfa Bravo Charlie, contact Madrid Tower one one eight decimal one fife zero.', model:'Madrid Tower one one eight decimal one fife zero, Echo Charlie Alfa Bravo Charlie.',
+   items:[{l:'Tower', p:'tower'},{l:'118.150', p:'118\\.15'},{l:'Call sign', p:'\\b(ec ?abc|ebc)\\b'}]},
+  {id:'d6', title:'Line up', atc:'Echo Charlie Alfa Bravo Charlie, runway tree six left, line up and wait.', model:'Lining up and wait, runway tree six left, Echo Charlie Alfa Bravo Charlie.',
+   items:[{l:'Line up and wait', p:'lin(e|ing) up (and )?wait'},{l:'Runway 36L', p:'\\b36 ?l(eft)?\\b'},{l:'Call sign', p:'\\b(ec ?abc|ebc)\\b'}]},
+  {id:'d7', title:'Take-off', atc:'Echo Charlie Alfa Bravo Charlie, wind tree four zero degrees eight knots, runway tree six left, cleared for take-off.', model:'Runway tree six left, cleared for take-off, Echo Charlie Alfa Bravo Charlie.',
+   items:[{l:'Cleared for take-off', p:'cleared (for )?take ?off'},{l:'Runway 36L', p:'\\b36 ?l(eft)?\\b'},{l:'Call sign', p:'\\b(ec ?abc|ebc)\\b'}]},
+  {id:'d8', title:'Climb', atc:'Echo Charlie Alfa Bravo Charlie, climb flight level eight zero.', model:'Climb flight level eight zero, Echo Charlie Alfa Bravo Charlie.',
+   items:[{l:'Climb', p:'climb'},{l:'Flight level 80', p:'(flight level|fl) ?80\\b'},{l:'Call sign', p:'\\b(ec ?abc|ebc)\\b'}]},
+  {id:'d9', title:'Heading', atc:'Echo Charlie Alfa Bravo Charlie, turn right heading two seven zero.', model:'Right heading two seven zero, Echo Charlie Alfa Bravo Charlie.',
+   items:[{l:'Right', p:'right'},{l:'Heading 270', p:'heading 270'},{l:'Call sign', p:'\\b(ec ?abc|ebc)\\b'}]},
+  {id:'d10', title:'Descend', atc:'Echo Charlie Alfa Bravo Charlie, descend altitude fife tousand feet, QNH one zero zero niner.', model:'Descend altitude fife tousand feet, QNH one zero zero niner, Echo Charlie Alfa Bravo Charlie.',
+   items:[{l:'Descend', p:'descend'},{l:'5000 feet', p:'\\b5000\\b'},{l:'QNH 1009', p:'1009'},{l:'Call sign', p:'\\b(ec ?abc|ebc)\\b'}]}
+ ]
+};
+
+/* ================= STATE ================= */
+const KEY='flightdeck.v1';
+const blank={done:{},cards:{},drills:{},days:{},settings:{es:true,rate:0.9,voice:''}};
+let S=load();
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.done)return Object.assign(structuredClone(blank),s,{settings:Object.assign({},blank.settings,s.settings||{})});}catch(e){}return structuredClone(blank)}
+let storageOk=true;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));storageOk=true}catch(e){storageOk=false}}
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const addDays=(ds,n)=>{const[y,m,d]=ds.split('-').map(Number);const x=new Date(y,m-1,d+n);return x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate())};
+function logMinutes(ms){const t=today();S.days[t]=(S.days[t]||0)+Math.max(1,Math.round(ms/60000));save()}
+function streak(){let n=0,d=today();if(!S.days[d])d=addDays(d,-1);while(S.days[d]){n++;d=addDays(d,-1)}return n}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const allLessons=()=>COURSE.modules.flatMap(m=>m.lessons.map(l=>Object.assign({mod:m},l)));
+const allWords=()=>{const out={};allLessons().forEach(l=>l.steps.forEach(s=>{if(s.t==='learn')s.words.forEach(w=>out[w.w]=w)}));return out};
+const WORDS=allWords();
+const INTERVALS=[0,1,3,7,14,30];
+
+/* ================= SPEECH ================= */
+const synth=window.speechSynthesis||null;
+let voices=[];
+function loadVoices(){if(!synth)return;voices=synth.getVoices().filter(v=>/^en/i.test(v.lang))}
+if(synth){loadVoices();synth.onvoiceschanged=loadVoices}
+function pickVoice(){if(!voices.length)loadVoices();return voices.find(v=>v.name===S.settings.voice)||voices.find(v=>/en-GB/i.test(v.lang))||voices[0]||null}
+function speak(text,onend,rate){if(!synth){toast('Audio is not available on this device');onend&&onend();return}
+ synth.cancel();const u=new SpeechSynthesisUtterance(text);const v=pickVoice();if(v){u.voice=v;u.lang=v.lang}else u.lang='en-GB';
+ u.rate=rate||S.settings.rate;u.onend=()=>onend&&onend();u.onerror=()=>onend&&onend();synth.speak(u)}
+function stopSpeak(){try{synth&&synth.cancel()}catch(e){}}
+const PLAY='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5fd4ea" stroke-width="2" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg>';
+const playBtn=(text,label)=>`<button class="icon" data-say="${esc(text)}" aria-label="${esc(label||'Listen')}">${PLAY}</button>`;
+const esBtn=t=>S.settings.es&&t?`<button class="es" data-es>ES</button><div class="estext hidden">${esc(t)}</div>`:'';
+
+/* ================= TEXT CHECKING ================= */
+const NUM={zero:'0',oh:'0',one:'1',two:'2',to:null,three:'3',tree:'3',four:'4',fower:'4',for:null,five:'5',fife:'5',six:'6',seven:'7',eight:'8',nine:'9',niner:'9'};
+const ALPHA={alfa:'a',alpha:'a',bravo:'b',charlie:'c',delta:'d',echo:'e',foxtrot:'f',golf:'g',hotel:'h',india:'i',juliett:'j',juliet:'j',kilo:'k',lima:'l',mike:'m',november:'n',oscar:'o',papa:'p',quebec:'q',romeo:'r',sierra:'s',tango:'t',uniform:'u',victor:'v',whiskey:'w',whisky:'w','x-ray':'x',xray:'x',yankee:'y',zulu:'z'};
+function normalize(txt){
+ let t=String(txt).toLowerCase().replace(/[’']/g,"'").replace(/(\d),(\d{3})/g,'$1$2').replace(/(\d)\.(\d)/g,'$1 decimal $2').replace(/-/g,' ').replace(/x ray/g,'xray').replace(/[,;:!?]|\.(?!\d)/g,' | ').replace(/[^a-z0-9'| ]/g,' ');
+ let toks=t.split(/\s+/).filter(Boolean),out=[];
+ for(const w of toks){
+  if(NUM[w])out.push({k:'d',v:NUM[w]});
+  else if(/^\d+$/.test(w))out.push({k:'d',v:w});
+  else if(w==='thousand'||w==='tousand'){const p=out[out.length-1];if(p&&p.k==='d')p.v+='000';else out.push({k:'w',v:w})}
+  else if((w==='decimal'||w==='point')&&out.length&&out[out.length-1].k==='d')out.push({k:'dot',v:'.'});
+  else if(w==='|')out.push({k:'b',v:''});
+  else if(ALPHA[w])out.push({k:'l',v:ALPHA[w]});
+  else out.push({k:'w',v:w});
+ }
+ const merged=[];
+ for(const x of out){const p=merged[merged.length-1];
+  if(p&&((p.k==='d'&&(x.k==='d'||x.k==='dot'))||(p.k==='l'&&x.k==='l'))){p.v+=x.v}
+  else merged.push(Object.assign({},x))}
+ return merged.filter(x=>x.k!=='b').map(x=>x.v).join(' ').replace(/\.\s/g,' ');
+}
+function checkItems(answer,items){const n=' '+normalize(answer)+' ';return items.map(it=>({l:it.l,ok:new RegExp(it.p).test(n)}))}
+function wordDiff(target,answer){
+ const EXP={"i'm":'i am',"it's":'it is',"we're":'we are',"you're":'you are',"that's":'that is',"there's":'there is',"they're":'they are'};
+ const clean=s=>normalize(s).split(/\s+/).filter(Boolean).flatMap(w=>(EXP[w]||w).split(' ')).map(w=>w.replace(/'/g,''));
+ const t=clean(target),a=clean(answer);const pool=a.slice();let hit=0;
+ const marks=t.map(w=>{const i=pool.indexOf(w);if(i>-1){pool.splice(i,1);hit++;return{w,ok:true}}return{w,ok:false}});
+ return{marks,score:t.length?hit/t.length:0};
+}
+
+/* ================= SRS ================= */
+function addCards(words){const t=today();words.forEach(w=>{if(!S.cards[w.w])S.cards[w.w]={box:1,due:t}});save()}
+function dueCards(){const t=today();return Object.keys(S.cards).filter(k=>S.cards[k].due<=t&&WORDS[k])}
+function grade(k,ok){const c=S.cards[k];c.box=ok?Math.min(5,c.box+1):1;c.due=addDays(today(),ok?INTERVALS[c.box]:0);if(!ok)c.due=addDays(today(),1);save()}
+
+/* ================= UI HELPERS ================= */
+const V=document.getElementById('view');
+let tab='home',session=null;
+function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+function setTab(t){stopSpeak();session=null;tab=t;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+ document.getElementById('tabs').classList.remove('hidden');({home,lessons,speakList,progress}[t==='speak'?'speakList':t])();window.scrollTo(0,0)}
+function focusMode(on){document.getElementById('tabs').classList.toggle('hidden',on)}
+const back=(to,label)=>`<button class="icon" data-go="${to}" aria-label="${esc(label||'Back')}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#e8eef2" stroke-width="2.2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>`;
+const nextLesson=()=>allLessons().find(l=>!S.done[l.id]);
+
+/* ================= HOME ================= */
+function gauge(frac){
+ const cx=179,cy=190,r=115,a=Math.PI*(1-Math.min(1,frac)),ex=cx+r*Math.cos(a),ey=cy-r*Math.sin(a);
+ const large=frac>0.5?1:0,nx=cx+80*Math.cos(a),ny=cy-80*Math.sin(a);
+ const tick=deg=>{const t=Math.PI*(1-deg/180);return `<path d="M${cx+122*Math.cos(t)} ${cy-122*Math.sin(t)} L${cx+134*Math.cos(t)} ${cy-134*Math.sin(t)}"/>`};
+ return `<svg viewBox="0 0 358 222" width="100%" role="img" aria-label="Progress towards B1">
+ <path d="M64 ${cy} A ${r} ${r} 0 1 1 294 ${cy}" fill="none" stroke="#1f2a33" stroke-width="14" stroke-linecap="round"/>
+ ${frac>0.005?`<path d="M64 ${cy} A ${r} ${r} 0 ${large} 1 ${ex.toFixed(1)} ${ey.toFixed(1)}" fill="none" stroke="#3ddc84" stroke-width="14" stroke-linecap="round"/>`:''}
+ <path d="M292 ${cy-20} A ${r} ${r} 0 0 1 294 ${cy}" fill="none" stroke="#ff4fd8" stroke-width="14" stroke-linecap="round"/>
+ <g stroke="#5c6b78" stroke-width="2">${tick(0)}${tick(60)}${tick(120)}${tick(180)}</g>
+ <path d="M${cx} ${cy} L${nx.toFixed(1)} ${ny.toFixed(1)}" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+ <circle cx="${cx}" cy="${cy}" r="10" fill="#07090c" stroke="#fff" stroke-width="3"/>
+ <g font-family="Chakra Petch" font-size="14" font-weight="600" fill="#8a99a6"><text x="34" y="214">A2</text><text x="88" y="78">B1</text><text x="250" y="78">B2</text><text x="296" y="214" fill="#ff4fd8">ICAO 4</text></g>
+ </svg>`}
+function home(){
+ const done=Object.keys(S.done).length,frac=done/COURSE.tramo1Planned,nl=nextLesson(),due=dueCards().length,st=streak();
+ const h=new Date().getHours(),greet=h<12?'Good morning':h<19?'Good afternoon':'Good evening';
+ V.innerHTML=`<div class="top"><div><div class="sub">${greet}, Captain</div><h1>Flight deck</h1></div><span class="pill">${st}-day streak</span></div>
+ <div class="card" style="padding:12px 12px 4px">${gauge(frac*(60/180))}
+  <div style="text-align:center;margin-top:2px;padding-bottom:12px"><div class="disp" style="font-size:30px;color:var(--green)">A2 · ${Math.round(frac*100)}%</div><div class="small">Stage 1 · towards B1</div></div></div>
+ ${nl?`<div class="card"><div class="row" style="justify-content:space-between"><span class="lbl" style="color:var(--cyan)">NEXT · ${esc(nl.mod.title)}</span><span class="lbl">≈10 min</span></div>
+  <h2 style="margin:8px 0 14px;font-family:Inter;font-weight:600">${esc(nl.title)}</h2><button class="btn" data-lesson="${nl.id}">Continue</button></div>`
+  :`<div class="card"><h3>All available lessons done</h3><p class="small">New modules will be added here. Keep reviewing your cards and readbacks.</p></div>`}
+ <div class="grid3">
+  <button class="tile" data-go="speak"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ff4fd8" stroke-width="2" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><b>Talk to ATC</b></button>
+  <button class="tile" data-go="review"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5fd4ea" stroke-width="2" aria-hidden="true"><path d="M4 5h11a3 3 0 0 1 3 3v11H7a3 3 0 0 1-3-3z"/><path d="M8 9h6M8 13h4"/></svg><b>Review${due?` · ${due}`:''}</b></button>
+  <button class="tile" data-go="listen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5fd4ea" stroke-width="2" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg><b>Audio mode</b></button>
+ </div>
+ ${storageOk?'':'<p class="small">Progress cannot be saved in this browser right now.</p>'}`;
+}
+
+/* ================= LESSONS LIST ================= */
+function lessons(){
+ V.innerHTML=`<div class="top"><h1>Lessons</h1></div>`+COURSE.modules.map((m,i)=>`
+ <h3 style="margin:18px 6px 10px">M${i+1} · ${esc(m.title)}</h3><div class="list">`+m.lessons.map(l=>{const d=S.done[l.id];
+  return `<button class="item" data-lesson="${l.id}"><span><span style="display:block;font-weight:600">${esc(l.title)}</span><span class="small">${l.off?'Off duty · ':''}${l.steps.length} steps</span></span>
+  <span class="tag" style="color:${d?'var(--green)':'var(--mute)'}">${d?d.score+'%':'Start'}</span></button>`}).join('')+`</div>`).join('')+
+ `<p class="small" style="margin:14px 6px">Next: M3 At the airport, M4 Numbers, time and units, M5 The crew, M6 Checkride 1.</p>`;
+}
+
+/* ================= LESSON PLAYER ================= */
+function startLesson(id){const l=allLessons().find(x=>x.id===id);if(!l)return;session={kind:'lesson',l,i:0,right:0,graded:0,t0:Date.now()};focusMode(true);step()}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function step(){
+ const s=session,l=s.l,st=l.steps[s.i];window.scrollTo(0,0);
+ if(!st)return finishLesson();
+ const head=`<div class="prog">${back('lessons','Close lesson')}<div style="flex:1"><div class="row" style="justify-content:space-between"><span class="lbl">${esc(l.title)}</span><span class="lbl">${s.i+1} / ${l.steps.length}</span></div><div class="bar" style="margin-top:6px"><i style="width:${(s.i/l.steps.length)*100}%"></i></div></div></div>`;
+ s.answered=false;let body='';
+ if(st.t==='learn'){
+  body=`<h2 style="margin-bottom:6px">New words</h2><p class="sub" style="margin:0 0 14px">Tap to listen. They go to your review cards.</p>`+st.words.map(w=>`
+  <div class="card" style="padding:12px 14px"><div class="row">${playBtn(w.w+'. '+w.ex)}<div style="flex:1"><div style="font-weight:600;font-size:17px">${esc(w.w)}</div><div class="small">${esc(w.def)}</div></div></div>
+  <div style="margin-top:8px;font-size:15px;color:#c9d4dc">“${esc(w.ex)}”</div>${esBtn(w.es)}</div>`).join('')+`<button class="btn" data-next>Continue</button>`;
+ } else if(st.t==='read'){
+  body=`<h2 style="margin-bottom:12px">${esc(st.title)}</h2><button class="btn ghost" data-playall style="margin-bottom:12px">Play all</button>`+st.lines.map(x=>`
+  <div class="card" style="padding:12px 14px"><div class="row" style="align-items:flex-start">${playBtn(x.text)}<div style="flex:1"><div class="lbl" style="color:${x.who==='ATC'?'var(--cyan)':'var(--mute)'}">${esc(x.who)}</div><div style="font-size:16px">${esc(x.text)}</div>${esBtn(x.es)}</div></div></div>`).join('')+`<button class="btn" data-next>Continue</button>`;
+ } else if(st.t==='choice'||st.t==='fill'){
+  s.order=shuffle(st.opts.map((o,i)=>i));
+  body=`<h2 style="margin-bottom:16px">${esc(st.t==='fill'?'Complete the sentence':st.q)}</h2>${st.t==='fill'?`<div class="card disp" style="font-size:20px">${esc(st.s).replace('___','<span style="color:var(--cyan)">_____</span>')}</div>`:''}
+  <div style="display:grid;gap:10px">${s.order.map(i=>`<button class="opt" data-opt="${i}">${esc(st.opts[i])}</button>`).join('')}</div><div id="fb"></div><button class="btn" data-check disabled style="margin-top:14px">Check</button>`;
+ } else if(st.t==='order'){
+  s.pool=shuffle(st.words.split(' ').map((w,i)=>({w,i})));s.built=[];
+  body=`<h2 style="margin-bottom:6px">${esc(st.prompt||'Build the sentence')}</h2>${esBtn(st.es)}<div style="height:12px"></div><div class="answer" id="built"></div><div class="chips" id="pool"></div><div id="fb"></div><button class="btn" data-check disabled style="margin-top:14px">Check</button>`;
+ } else if(st.t==='speak'){
+  body=`<h2 style="margin-bottom:6px">Say it</h2><p class="sub" style="margin:0 0 12px">Listen, then tap the box and use the microphone on your keyboard.</p>
+  <div class="card"><div class="row">${playBtn(st.say)}<div class="disp" style="font-size:19px">${esc(st.say)}</div></div>${esBtn(st.es)}</div>
+  <textarea id="ans" placeholder="Your answer…" autocapitalize="sentences"></textarea><div id="fb"></div><button class="btn" data-check style="margin-top:12px">Check</button>`;
+ }
+ V.innerHTML=head+body;
+ if(st.t==='order')renderOrder();
+}
+function renderOrder(){const s=session;
+ document.getElementById('built').innerHTML=s.built.map((x,k)=>`<button class="chip" data-unbuild="${k}" style="border-color:var(--cyan)">${esc(x.w)}</button>`).join('');
+ document.getElementById('pool').innerHTML=s.pool.map((x,k)=>`<button class="chip" data-build="${k}">${esc(x.w)}</button>`).join('');
+ const c=V.querySelector('[data-check]');if(c&&!s.answered)c.disabled=s.pool.length>0}
+function grade_(ok,why){const s=session;s.answered=true;s.graded++;if(ok)s.right++;
+ const fb=document.getElementById('fb');fb.innerHTML=`<div class="feedback ${ok?'ok':'bad'}"><b>${ok?'Correct.':'Not quite.'}</b> ${why}</div>`;
+ const c=V.querySelector('[data-check]');c.textContent='Continue';c.disabled=false;c.removeAttribute('data-check');c.setAttribute('data-next','')}
+function check(){const s=session,st=s.l.steps[s.i];
+ if(st.t==='choice'||st.t==='fill'){const sel=V.querySelector('.opt.sel');if(!sel)return;const i=+sel.dataset.opt,ok=i===st.a;
+  V.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(+b.dataset.opt===st.a)b.classList.add('ok');else if(b===sel)b.classList.add('bad')});
+  grade_(ok,esc(st.why))}
+ else if(st.t==='order'){const got=s.built.map(x=>x.w).join(' '),ok=got===st.words;grade_(ok,ok?'':'Correct order: <b>'+esc(st.words)+'</b>')}
+ else if(st.t==='speak'){const a=document.getElementById('ans').value.trim();if(!a){toast('Write or dictate your answer first');return}
+  const d=wordDiff(st.say,a),ok=d.score>=0.8;
+  grade_(ok,(ok?'Well done. ':'Missing or different words are marked. ')+'<div style="margin-top:6px">'+d.marks.map(m=>m.ok?esc(m.w):`<span class="miss">${esc(m.w)}</span>`).join(' ')+'</div>')}
+}
+function finishLesson(){const s=session,l=s.l,score=s.graded?Math.round(s.right/s.graded*100):100,pass=score>=70;
+ l.steps.forEach(st=>{if(st.t==='learn')addCards(st.words)});
+ if(pass){const prev=S.done[l.id];S.done[l.id]={score:Math.max(score,prev?prev.score:0),date:today()}}
+ logMinutes(Date.now()-s.t0);save();
+ V.innerHTML=`<div style="padding-top:40px;text-align:center"><div class="disp" style="font-size:56px;color:${pass?'var(--green)':'var(--amber)'}">${score}%</div>
+ <h2 style="margin:10px 0 6px">${pass?'Lesson complete':'Almost there'}</h2><p class="sub">${pass?'New words were added to your review cards.':'You need 70% to complete it. Try again — it gets easier.'}</p></div>
+ <div style="display:grid;gap:10px;margin-top:28px">${pass?'':`<button class="btn" data-lesson="${l.id}">Try again</button>`}<button class="btn ${pass?'':'ghost'}" data-go="home">Back to home</button></div>`;
+ session=null;
+}
+
+/* ================= SPEAK (ATC DRILLS) ================= */
+function speakList(){
+ V.innerHTML=`<div class="top"><div><h1>Talk to ATC</h1><div class="sub">Readback drills · work offline</div></div></div><div class="list">`+COURSE.drills.map(d=>{const r=S.drills[d.id];
+ return `<button class="item" data-drill="${d.id}"><span style="font-weight:600">${esc(d.title)}</span><span class="tag" style="color:${r?(r.best===100?'var(--green)':'var(--amber)'):'var(--mute)'}">${r?r.best+'%':'New'}</span></button>`}).join('')+`</div>`;
+}
+function startDrill(id){const d=COURSE.drills.find(x=>x.id===id);session={kind:'drill',d,t0:Date.now(),show:false};focusMode(true);drillView()}
+function drillView(){const s=session,d=s.d,idx=COURSE.drills.indexOf(d);
+ V.innerHTML=`<div class="prog">${back('speak','Close drill')}<h2 style="flex:1">Readback · ${esc(d.title)}</h2><span class="lbl">${idx+1} / ${COURSE.drills.length}</span></div>
+ <div class="card"><div class="row">${`<button class="icon on" data-say="${esc(d.atc)}" aria-label="Play ATC"><svg width="18" height="18" viewBox="0 0 24 24" fill="#04161b" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg></button>`}
+ <div style="flex:1"><div class="lbl" style="color:var(--cyan)">Madrid Ground</div><div class="small">Tap to listen</div></div><button class="es" data-showatc>${s.show?'Hide text':'Show text'}</button></div>
+ <p id="atctext" class="${s.show?'':'hidden'}" style="margin:10px 0 0">“${esc(d.atc)}”</p></div>
+ <div class="lbl" style="margin:4px 4px 8px">Your readback</div>
+ <textarea id="ans" placeholder="Tap here and use the keyboard microphone…" autocapitalize="sentences"></textarea>
+ <div id="res"></div>
+ <div class="row" style="margin-top:12px"><button class="btn" data-checkdrill>Check</button></div>`;
+}
+function checkDrill(){const s=session,d=s.d,a=document.getElementById('ans').value.trim();if(!a){toast('Say or type your readback first');return}
+ const res=checkItems(a,d.items),n=res.filter(r=>r.ok).length,score=Math.round(n/res.length*100);
+ const r=S.drills[d.id]||{best:0,count:0};r.best=Math.max(r.best,score);r.count++;S.drills[d.id]=r;logMinutes(Date.now()-s.t0);s.t0=Date.now();save();
+ const prompt=`I am learning aviation English (level A2, goal ICAO Level 4). ATC said: "${d.atc}" My readback was: "${a}". Please correct my readback: list grammar, vocabulary and phraseology errors, explain briefly, give a correct model readback, and score me 1-6 on the ICAO criteria that apply. Answer in simple English.`;
+ const url='https://claude.ai/new?q='+encodeURIComponent(prompt);
+ document.getElementById('res').innerHTML=`<div class="card" style="margin-top:12px"><div class="row" style="justify-content:space-between"><h3>Auto-check</h3><span class="disp" style="font-size:22px;color:${score===100?'var(--green)':'var(--amber)'}">${n} / ${res.length}</span></div>
+ <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin:12px 0">${res.map(x=>`<div class="check" style="color:${x.ok?'var(--ink)':'var(--red)'}">${x.ok?'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3ddc84" stroke-width="3" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>':'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ff7a7a" stroke-width="3" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'}${esc(x.l)}</div>`).join('')}</div>
+ <div class="row" style="border-top:1px solid var(--line);padding-top:10px;align-items:flex-start">${playBtn(d.model,'Play model readback')}<div style="font-size:14px;color:#c9d4dc"><b style="color:var(--green)">Model: </b>${esc(d.model)}</div></div></div>
+ <div style="display:grid;gap:10px;margin-top:4px"><button class="btn" data-drill="${d.id}">Try again</button>
+ ${COURSE.drills[COURSE.drills.indexOf(d)+1]?`<button class="btn ghost" data-drill="${COURSE.drills[COURSE.drills.indexOf(d)+1].id}">Next drill</button>`:''}
+ <a class="btn ghost" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="${esc(url)}" target="_blank" rel="noopener">Detailed feedback from Claude <span class="small" style="margin-left:6px">· online</span></a></div>`;
+ const c=V.querySelector('[data-checkdrill]');c&&c.parentElement.remove();
+}
+
+/* ================= REVIEW ================= */
+function review(){stopSpeak();focusMode(true);const due=shuffle(dueCards());session={kind:'review',due,i:0,flip:false,t0:Date.now(),ok:0};reviewCard()}
+function reviewCard(){const s=session;
+ if(!s.due.length){V.innerHTML=`<div class="prog">${back('home')}<h2>Review</h2></div><div class="card flip"><h3>Nothing to review now</h3><p class="small">${Object.keys(S.cards).length?'Come back tomorrow — your cards are scheduled.':'Finish a lesson to get your first cards.'}</p></div><button class="btn" data-go="home">Back to home</button>`;return}
+ if(s.i>=s.due.length){logMinutes(Date.now()-s.t0);V.innerHTML=`<div style="padding-top:40px;text-align:center"><div class="disp" style="font-size:48px;color:var(--green)">${s.ok} / ${s.due.length}</div><h2 style="margin:10px 0">Review done</h2><p class="sub">Cards you missed come back tomorrow.</p></div><button class="btn" data-go="home" style="margin-top:24px">Back to home</button>`;session=null;return}
+ const k=s.due[s.i],w=WORDS[k];
+ V.innerHTML=`<div class="prog">${back('home','Close review')}<div style="flex:1"><div class="row" style="justify-content:space-between"><span class="lbl">Review</span><span class="lbl">${s.i+1} / ${s.due.length}</span></div><div class="bar" style="margin-top:6px"><i style="width:${s.i/s.due.length*100}%"></i></div></div></div>
+ <div class="card flip"><div class="row">${playBtn(w.w)}<div class="disp" style="font-size:30px">${esc(w.w)}</div></div>
+ ${s.flip?`<div style="font-size:16px">${esc(w.def)}</div><div class="small">“${esc(w.ex)}”</div>${S.settings.es?`<div class="estext">${esc(w.es)}</div>`:''}`:'<p class="small">Do you know what it means? Say it in English, then reveal.</p>'}</div>
+ ${s.flip?`<div class="grid2"><button class="btn ghost" data-grade="0">Again</button><button class="btn" data-grade="1">Got it</button></div>`:`<button class="btn" data-flip>Reveal</button>`}`;
+}
+
+/* ================= AUDIO MODE ================= */
+function listen(){stopSpeak();focusMode(true);const keys=Object.keys(S.cards).filter(k=>WORDS[k]);session={kind:'listen',keys:shuffle(keys),i:0,on:false,t0:Date.now()};listenView()}
+function listenView(){const s=session,w=s.keys.length?WORDS[s.keys[s.i%s.keys.length]]:null;
+ V.innerHTML=`<div class="prog">${back('home','Close audio mode')}<h2>Audio mode</h2></div>
+ ${w?`<div class="card flip"><div class="lbl">${s.i%s.keys.length+1} / ${s.keys.length}</div><div class="disp" style="font-size:30px">${esc(w.w)}</div><div class="small" id="lex">${s.on?'':'Press play. Repeat each word and sentence in the pause.'}</div></div>
+ <button class="btn ${s.on?'ghost':''}" data-listen>${s.on?'Stop':'Play'}</button><p class="small" style="margin-top:12px">Keep the screen on while it plays. Works offline.</p>`
+ :`<div class="card flip"><h3>No words yet</h3><p class="small">Finish a lesson first.</p></div>`}`;
+}
+function listenLoop(){const s=session;if(!s||s.kind!=='listen'||!s.on)return;const w=WORDS[s.keys[s.i%s.keys.length]];listenView();
+ speak(w.w,()=>setTimeout(()=>{if(!session||!session.on)return;speak(w.ex,()=>setTimeout(()=>{if(!session||!session.on)return;s.i++;listenLoop()},2600))},1800))}
+
+/* ================= PROGRESS & SETTINGS ================= */
+function progress(){
+ const ls=allLessons(),done=ls.filter(l=>S.done[l.id]),cards=Object.values(S.cards),known=cards.filter(c=>c.box>=3).length;
+ const drills=Object.values(S.drills),dAvg=drills.length?Math.round(drills.reduce((a,b)=>a+b.best,0)/COURSE.drills.length):0;
+ const lAvg=done.length?Math.round(done.reduce((a,l)=>a+S.done[l.id].score,0)/done.length):0;
+ const week=[...Array(7)].map((_,i)=>{const d=addDays(today(),i-6);return{d,m:S.days[d]||0}}),max=Math.max(10,...week.map(x=>x.m)),total=week.reduce((a,b)=>a+b.m,0);
+ const names=['Su','Mo','Tu','We','Th','Fr','Sa'],dn=ds=>{const[y,m,d]=ds.split('-').map(Number);return names[new Date(y,m-1,d).getDay()]};
+ const bar=(l,v,c)=>`<div style="margin-bottom:12px"><div class="row" style="justify-content:space-between;font-size:14px"><span>${l}</span><span class="small">${v}%</span></div><div class="bar" style="margin-top:6px"><i style="width:${v}%;background:${c}"></i></div></div>`;
+ V.innerHTML=`<div class="top"><h1>Progress</h1></div>
+ <div class="pill" style="display:inline-block;margin:0 4px 14px">${storageOk?'Saved on this device · works offline':'Not saved — storage blocked'}</div>
+ <div class="grid3"><div class="tile"><span class="disp" style="font-size:26px;color:var(--green)">${streak()}</span><span class="small">day streak</span></div>
+ <div class="tile"><span class="disp" style="font-size:26px;color:var(--cyan)">${cards.length}</span><span class="small">words</span></div>
+ <div class="tile"><span class="disp" style="font-size:26px;color:var(--mag)">${drills.reduce((a,b)=>a+b.count,0)}</span><span class="small">ATC drills</span></div></div>
+ <div class="card"><h3 style="margin-bottom:14px">Skills</h3>${bar('Vocabulary (cards learned well)',cards.length?Math.round(known/cards.length*100):0,'var(--cyan)')}${bar('Lessons (average score)',lAvg,'var(--cyan)')}${bar('ATC phraseology (readbacks)',dAvg,'var(--mag)')}
+ <div class="small">Lessons done: ${done.length} of ${ls.length} available · ${COURSE.tramo1Planned} planned in stage 1</div></div>
+ <div class="card"><div class="row" style="justify-content:space-between"><h3>This week</h3><span class="small">${total} min</span></div>
+ <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;height:80px;margin:14px 0 6px">${week.map(x=>`<div title="${x.m} min" style="height:${Math.max(6,x.m/max*100)}%;background:${x.m?'var(--green)':'var(--track)'};border-radius:4px"></div>`).join('')}</div>
+ <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;text-align:center" class="small">${week.map(x=>`<span>${dn(x.d)}</span>`).join('')}</div></div>
+ <div class="card"><h3 style="margin-bottom:12px">Settings</h3>
+ <label class="row" style="justify-content:space-between;min-height:44px"><span>Spanish help (ES)</span><input type="checkbox" id="setEs" ${S.settings.es?'checked':''} style="width:24px;height:24px"></label>
+ <label style="display:block;margin:10px 0"><span class="row" style="justify-content:space-between"><span>Speech speed</span><span class="small" id="rateV">${S.settings.rate.toFixed(2)}</span></span><input type="range" id="setRate" min="0.6" max="1.2" step="0.05" value="${S.settings.rate}" style="width:100%"></label>
+ <label style="display:block;margin:10px 0">Voice<select id="setVoice" style="width:100%;min-height:44px;margin-top:6px;background:#0a0e12;border:1px solid #2a3846;border-radius:12px;padding:0 10px">
+ <option value="">Automatic (British if available)</option>${voices.map(v=>`<option value="${esc(v.name)}" ${v.name===S.settings.voice?'selected':''}>${esc(v.name)} · ${esc(v.lang)}</option>`).join('')}</select></label>
+ <button class="btn ghost" data-say="Echo Charlie Alfa Bravo Charlie, cleared for take-off." style="margin-bottom:16px">Test voice</button>
+ <h3 style="margin:6px 0 8px">Backup</h3><p class="small" style="margin:0 0 10px">Your progress lives only on this phone. Copy a backup now and then, and keep it in Notes or iCloud.</p>
+ <div class="grid2"><button class="btn ghost" data-backup>Copy backup</button><button class="btn ghost" data-restore>Restore</button></div>
+ <div id="restoreBox" class="hidden" style="margin-top:10px"><textarea id="restoreTxt" placeholder="Paste your backup here"></textarea><button class="btn" data-dorestore style="margin-top:8px">Restore progress</button></div></div>`;
+ document.getElementById('setEs').onchange=e=>{S.settings.es=e.target.checked;save()};
+ document.getElementById('setRate').oninput=e=>{S.settings.rate=+e.target.value;document.getElementById('rateV').textContent=S.settings.rate.toFixed(2);save()};
+ document.getElementById('setVoice').onchange=e=>{S.settings.voice=e.target.value;save()};
+}
+
+/* ================= EVENTS ================= */
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button,a');if(!b)return;const ds=b.dataset;
+ if(ds.tab)return setTab(ds.tab);
+ if(ds.say!==undefined){speak(ds.say);return}
+ if(b.hasAttribute('data-es')){b.nextElementSibling.classList.toggle('hidden');return}
+ if(ds.go){const g=ds.go;if(g==='review')return review();if(g==='listen')return listen();return setTab(g)}
+ if(ds.lesson)return startLesson(ds.lesson);
+ if(ds.drill)return startDrill(ds.drill);
+ if(b.hasAttribute('data-next')){stopSpeak();session.i++;return step()}
+ if(ds.opt!==undefined&&!session.answered){V.querySelectorAll('.opt').forEach(o=>o.classList.remove('sel'));b.classList.add('sel');V.querySelector('[data-check]').disabled=false;return}
+ if(ds.build!==undefined&&!session.answered){session.built.push(session.pool.splice(+ds.build,1)[0]);return renderOrder()}
+ if(ds.unbuild!==undefined&&!session.answered){session.pool.push(session.built.splice(+ds.unbuild,1)[0]);return renderOrder()}
+ if(b.hasAttribute('data-check'))return check();
+ if(b.hasAttribute('data-playall')){const st=session.l.steps[session.i];let k=0;const go=()=>{if(k<st.lines.length)speak(st.lines[k++].text,()=>setTimeout(go,500))};go();return}
+ if(b.hasAttribute('data-showatc')){session.show=!session.show;document.getElementById('atctext').classList.toggle('hidden',!session.show);b.textContent=session.show?'Hide text':'Show text';return}
+ if(b.hasAttribute('data-checkdrill'))return checkDrill();
+ if(b.hasAttribute('data-flip')){session.flip=true;speak(WORDS[session.due[session.i]].w);return reviewCard()}
+ if(ds.grade!==undefined){const k=session.due[session.i];grade(k,ds.grade==='1');if(ds.grade==='1')session.ok++;session.i++;session.flip=false;return reviewCard()}
+ if(b.hasAttribute('data-listen')){session.on=!session.on;if(session.on)listenLoop();else{stopSpeak();listenView()}return}
+ if(b.hasAttribute('data-backup')){const txt=JSON.stringify(S);navigator.clipboard&&navigator.clipboard.writeText(txt).then(()=>toast('Backup copied. Paste it in Notes.'),()=>{document.getElementById('restoreBox').classList.remove('hidden');document.getElementById('restoreTxt').value=txt;toast('Copy the text in the box')});return}
+ if(b.hasAttribute('data-restore')){document.getElementById('restoreBox').classList.toggle('hidden');return}
+ if(b.hasAttribute('data-dorestore')){try{const o=JSON.parse(document.getElementById('restoreTxt').value);if(!o||!o.done)throw 0;S=Object.assign(structuredClone(blank),o,{settings:Object.assign({},blank.settings,o.settings||{})});save();toast('Progress restored');progress()}catch(err){toast('That backup is not valid')}return}
+});
+
+setTab('home');
+if('serviceWorker' in navigator&&location.protocol==='https:'&&window.self===window.top){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+}
+</script>
+</body>
+</html>
